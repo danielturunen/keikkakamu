@@ -142,6 +142,46 @@ const rangeCodes = [
 
 const codeByValue = new Map(taskCodes.map(([code, title, response, profile]) => [code, { code, title, response, profile }]));
 
+const codeCatalog = [
+  ...taskCodes.map(([code, title, response, profile]) => ({ code, title, response, profile })),
+  ...rangeCodes.flatMap((range) =>
+    Array.from({ length: range.to - range.from + 1 }, (_, index) => {
+      const code = String(range.from + index).padStart(3, "0");
+      return { code, title: range.title, response: range.response, profile: range.profile };
+    }),
+  ),
+].sort((a, b) => a.code.localeCompare(b.code));
+
+const digitMeanings = {
+  "0": "poliisi / väkivalta",
+  "2": "liikenne",
+  "4": "pelastus / vaara",
+  "7": "ensihoito",
+};
+
+const prefixMeanings = {
+  "03": "pahoinpitely tai tappelu",
+  "20": "tieliikenneonnettomuus",
+  "21": "raideliikenneonnettomuus",
+  "22": "vesiliikenneonnettomuus",
+  "23": "ilmaliikenne",
+  "27": "maastoliikenne",
+  "40": "rakennuspalo",
+  "41": "liikennevälinepalo",
+  "44": "räjähdys tai sortuma",
+  "45": "vaarallinen aine",
+  "48": "ihmisen pelastaminen",
+  "49": "maan alla",
+  "70": "peruselintoiminto",
+  "71": "hapenpuute",
+  "74": "mekaaninen vamma",
+  "75": "ei-mekaaninen onnettomuus",
+  "76": "verenvuoto ilman vammaa",
+  "77": "sairaus, löydös",
+  "78": "sairaus, oire",
+  "79": "sairaankuljetus",
+};
+
 const baseProfile = {
   id: "generic",
   label: "Yleinen keikka",
@@ -1413,6 +1453,10 @@ const dom = {
   clearButton: document.querySelector("#clearButton"),
   copyButton: document.querySelector("#copyButton"),
   quickChips: document.querySelector("#quickChips"),
+  codeSlots: document.querySelector("#codeSlots"),
+  codeOptions: document.querySelector("#codeOptions"),
+  codeHelper: document.querySelector("#codeHelper"),
+  codeBackButton: document.querySelector("#codeBackButton"),
   networkStatus: document.querySelector("#networkStatus"),
   priorityBand: document.querySelector("#priorityBand"),
   matchLabel: document.querySelector("#matchLabel"),
@@ -1473,6 +1517,73 @@ function lookupTaskCode(code) {
   const range = rangeCodes.find((item) => numeric >= item.from && numeric <= item.to);
   if (!range) return null;
   return { code: normalized, title: range.title, response: range.response, profile: range.profile };
+}
+
+function currentCodePrefix() {
+  const code = parseEntry(dom.codeInput.value).code;
+  return /^\d{1,3}$/.test(code) ? code.slice(0, 3) : "";
+}
+
+function matchingCodeEntries(prefix) {
+  return codeCatalog.filter((entry) => entry.code.startsWith(prefix));
+}
+
+function validNextDigits(prefix) {
+  if (prefix.length >= 3) return [];
+  return unique(
+    matchingCodeEntries(prefix)
+      .map((entry) => entry.code[prefix.length])
+      .filter(Boolean),
+  ).sort((a, b) => Number(a) - Number(b));
+}
+
+function setCodePrefix(prefix) {
+  dom.codeInput.value = prefix;
+  render();
+}
+
+function appendCodeDigit(digit) {
+  const prefix = currentCodePrefix();
+  if (prefix.length >= 3) return;
+  setCodePrefix(`${prefix}${digit}`.slice(0, 3));
+}
+
+function removeCodeDigit() {
+  const prefix = currentCodePrefix();
+  if (!prefix) return;
+  setCodePrefix(prefix.slice(0, -1));
+}
+
+function describeCodePrefix(prefix) {
+  if (!prefix) {
+    return "Valitse ensimmäinen numero: 7 = ensihoito, 2 = liikenne, 4 = pelastus/onnettomuus, 0 = väkivalta/poliisi.";
+  }
+
+  if (prefix.length === 1) {
+    return `${prefix} = ${digitMeanings[prefix] || "tehtäväryhmä"}. Valitse seuraava numero tarkentaaksesi tehtäväluokkaa.`;
+  }
+
+  if (prefix.length === 2) {
+    const count = matchingCodeEntries(prefix).length;
+    return `${prefix} = ${prefixMeanings[prefix] || "tehtäväryhmä"}. Tästä löytyy ${count} koodivaihtoehtoa.`;
+  }
+
+  const task = lookupTaskCode(prefix);
+  if (!task) return `${prefix} ei löydy nykyisestä tehtäväkooditaulukosta.`;
+  return `${task.code} = ${task.title}. Vaste: ${task.response}.`;
+}
+
+function optionHint(prefix) {
+  if (prefix.length === 1) return digitMeanings[prefix] || "ryhmä";
+  if (prefix.length === 2) return prefixMeanings[prefix] || "ryhmä";
+  const task = lookupTaskCode(prefix);
+  if (!task) return "ei tiedossa";
+  return task.title
+    .replace(/^Peruselintoiminnan hairio:\s*/i, "")
+    .replace(/^Sairaus.*?:\s*/i, "")
+    .replace(/^Onnettomuus.*?:\s*/i, "")
+    .replace(/^Vamma.*?:\s*/i, "")
+    .slice(0, 28);
 }
 
 function findProfile(raw) {
@@ -1679,6 +1790,53 @@ function renderCodeInfo(task, priorityKey) {
   ]);
 }
 
+function renderCodePicker() {
+  const prefix = currentCodePrefix();
+  dom.codeSlots.replaceChildren();
+  for (let index = 0; index < 3; index += 1) {
+    const slot = document.createElement("div");
+    slot.className = "code-slot";
+    if (prefix[index]) slot.classList.add("filled");
+    if (index === prefix.length && prefix.length < 3) slot.classList.add("active");
+    slot.textContent = prefix[index] || "-";
+    dom.codeSlots.append(slot);
+  }
+
+  dom.codeOptions.replaceChildren();
+  validNextDigits(prefix).forEach((digit) => {
+    const nextPrefix = `${prefix}${digit}`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "digit-button";
+
+    const number = document.createElement("strong");
+    number.textContent = digit;
+    const hint = document.createElement("span");
+    hint.textContent = optionHint(nextPrefix);
+
+    button.append(number, hint);
+    button.addEventListener("click", () => appendCodeDigit(digit));
+    dom.codeOptions.append(button);
+  });
+
+  if (prefix.length === 3) {
+    const done = document.createElement("button");
+    done.type = "button";
+    done.className = "digit-button";
+    done.disabled = true;
+
+    const number = document.createElement("strong");
+    number.textContent = "OK";
+    const hint = document.createElement("span");
+    hint.textContent = "koodi valmis";
+    done.append(number, hint);
+    dom.codeOptions.append(done);
+  }
+
+  dom.codeBackButton.disabled = prefix.length === 0;
+  dom.codeHelper.textContent = describeCodePrefix(prefix);
+}
+
 function stateSnapshot() {
   const priorityKey = currentPriority();
   const priority = priorityProfiles[priorityKey];
@@ -1699,6 +1857,7 @@ function render() {
   dom.priorityTitle.textContent = priority.title;
   dom.priorityText.textContent = profile.headline || priority.summary;
 
+  renderCodePicker();
   setList(dom.firstMinuteList, unique([...priorityFirst(priorityKey), ...profile.first]).slice(0, 7));
   renderVisual(profile.visual);
   renderDetailTabs(profile);
@@ -1826,6 +1985,7 @@ dom.clearButton.addEventListener("click", () => {
   dom.codeInput.focus();
   render();
 });
+dom.codeBackButton.addEventListener("click", removeCodeDigit);
 dom.copyButton.addEventListener("click", copyBrief);
 document.querySelectorAll('input[name="priority"]').forEach((input) => input.addEventListener("change", render));
 window.addEventListener("online", updateNetworkStatus);

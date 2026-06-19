@@ -54,6 +54,16 @@
           </div>
         </div>
 
+        <section class="code-picker" aria-label="Tehtäväkoodin valinta numero kerrallaan">
+          <div class="picker-head">
+            <p class="picker-label">Valitse koodi numero kerrallaan</p>
+            <button class="mini-button" id="codeBackButton" type="button">Poista</button>
+          </div>
+          <div class="code-slots" id="codeSlots" aria-live="polite"></div>
+          <div class="code-options" id="codeOptions"></div>
+          <p class="code-helper" id="codeHelper"></p>
+        </section>
+
         <fieldset class="priority-switch" aria-label="Kiireellisyys">
           <legend>Kiireellisyys</legend>
           <label><input type="radio" name="priority" value="A" checked /><span>A</span></label>
