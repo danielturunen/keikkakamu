@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#103d3a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="KeikkaKamu" />
+    <meta
+      name="description"
+      content="Hoitotason ensihoitajan nopea muistilista tehtäväkoodin ja kiireellisyysluokan mukaan."
+    />
+    <title>KeikkaKamu</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <img class="brand-icon" src="assets/icon.svg" alt="" width="44" height="44" />
+          <div>
+            <p class="eyebrow">Hoitotason ensihoito</p>
+            <h1>KeikkaKamu</h1>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="status-pill" id="networkStatus">Offline valmis</span>
+          <button class="icon-button" id="copyButton" type="button" aria-label="Kopioi yhteenveto" title="Kopioi yhteenveto">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-1v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V7Zm2 1h3a3 3 0 0 1 3 3v3h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v1Zm-3 2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H7Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="control-panel" aria-label="Keikan tiedot">
+        <div class="field-row">
+          <label for="codeInput">Tehtäväkoodi tai oire</label>
+          <div class="input-shell">
+            <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.5 5a5.5 5.5 0 0 1 4.36 8.85l3.64 3.65-1.4 1.41-3.65-3.64A5.5 5.5 0 1 1 10.5 5Zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
+            </svg>
+            <input id="codeInput" type="search" inputmode="text" autocomplete="off" placeholder="703, AVH, hengitys..." />
+            <button class="icon-button small" id="clearButton" type="button" aria-label="Tyhjennä" title="Tyhjennä">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 10.59 4.3-4.3 1.41 1.42-4.3 4.29 4.3 4.3-1.42 1.41-4.29-4.3-4.3 4.3-1.41-1.42 4.3-4.29-4.3-4.3 1.42-1.41 4.29 4.3Z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <fieldset class="priority-switch" aria-label="Kiireellisyys">
+          <legend>Kiireellisyys</legend>
+          <label><input type="radio" name="priority" value="A" checked /><span>A</span></label>
+          <label><input type="radio" name="priority" value="B" /><span>B</span></label>
+          <label><input type="radio" name="priority" value="C" /><span>C</span></label>
+          <label><input type="radio" name="priority" value="D" /><span>D</span></label>
+        </fieldset>
+
+        <div class="quick-row" id="quickChips" aria-label="Nopeat valinnat"></div>
+        <p class="safety-strip">Ei potilaan henkilötietoja. Noudata oman alueen ohjeita, lääkärikonsultaatiota ja tilannejohtoa.</p>
+      </section>
+
+      <section class="priority-band" id="priorityBand" aria-live="polite">
+        <div>
+          <p class="band-label" id="matchLabel">Yleinen keikka</p>
+          <h2 id="priorityTitle">A - välitön</h2>
+        </div>
+        <p id="priorityText"></p>
+      </section>
+
+      <section class="result-grid" aria-label="Muistilista">
+        <article class="result-card wide">
+          <div class="card-head">
+            <h2>Ensimmäinen minuutti</h2>
+          </div>
+          <ul id="firstMinuteList"></ul>
+        </article>
+
+        <article class="result-card wide">
+          <div class="card-head">
+            <h2>Tilannekuva</h2>
+          </div>
+          <div class="visual-card" id="visualCard"></div>
+        </article>
+
+        <article class="result-card wide detail-card">
+          <div class="card-head">
+            <h2>Keikkamuisti</h2>
+          </div>
+          <div class="tabbar" id="detailTabs" role="tablist" aria-label="Muistilistan osiot"></div>
+          <ul id="detailList" class="detail-list"></ul>
+        </article>
+
+        <article class="result-card">
+          <div class="card-head">
+            <h2>Ajalliset tavoitteet</h2>
+          </div>
+          <div id="clinicalTargets" class="target-list"></div>
+          <p class="time-value" id="timeValue"></p>
+          <p class="source-note" id="timeNote"></p>
+        </article>
+
+        <article class="result-card">
+          <div class="card-head">
+            <h2>Tehtäväkoodi</h2>
+          </div>
+          <p class="code-info" id="codeInfo"></p>
+          <ul id="codeList"></ul>
+        </article>
+      </section>
+
+      <section class="source-panel" aria-label="Lähteet">
+        <h2>Lähteet</h2>
+        <div id="sourceList" class="source-list"></div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
