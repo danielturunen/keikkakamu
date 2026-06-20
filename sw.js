@@ -1,4 +1,4 @@
-const CACHE_NAME = "keikkakamu-v3";
+const CACHE_NAME = "keikkakamu-v4";
 const APP_ASSETS = [
   "./",
   "./index.html",

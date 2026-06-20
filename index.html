@@ -53,14 +53,14 @@
           </div>
         </div>
 
-        <section class="code-picker" aria-label="Tehtäväkoodin valinta numero kerrallaan">
+        <section class="task-picker" aria-label="Tehtäväkoodin valinta">
           <div class="picker-head">
-            <p class="picker-label">Valitse koodi numero kerrallaan</p>
-            <button class="mini-button" id="codeBackButton" type="button">Poista</button>
+            <p class="picker-label">Tehtäväryhmä</p>
+            <button class="mini-button" id="showAllTasksButton" type="button">Kaikki</button>
           </div>
-          <div class="code-slots" id="codeSlots" aria-live="polite"></div>
-          <div class="code-options" id="codeOptions"></div>
-          <p class="code-helper" id="codeHelper"></p>
+          <div class="task-group-switch" id="taskGroupSwitch" role="tablist" aria-label="Tehtäväryhmä"></div>
+          <p class="task-group-note" id="taskGroupNote"></p>
+          <div class="task-option-list" id="taskOptionList"></div>
         </section>
 
         <fieldset class="priority-switch" aria-label="Kiireellisyys">
