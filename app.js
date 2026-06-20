@@ -1236,12 +1236,24 @@ const profiles = {
 
 const quickChips = ["700", "702", "703", "704", "706", "714", "752", "772", "773", "791"];
 
+const commonTaskCodes = ["700", "702", "703", "704", "706", "714", "752", "771", "772", "773", "781", "785", "791"];
+
 const taskGroups = [
-  { value: "7", number: "7", label: "Ensihoito", note: "7-alkuiset ovat sairaankuljetus- ja ensihoitotehtäviä." },
-  { value: "0", number: "0", label: "Väkivalta", note: "0-alkuiset ovat hengen ja terveyden suojaan kohdistuvia tehtäviä." },
-  { value: "2", number: "2", label: "Liikenne", note: "2-alkuiset ovat liikenneonnettomuuksia tai liikenteen vaaratilanteita." },
-  { value: "4", number: "4", label: "Pelastus", note: "4-alkuiset ovat onnettomuus- ja vaaratilanteita, joissa pelastustoimi korostuu." },
+  { value: "common", number: "★", label: "Yleisimmät", note: "Nopeimmat valinnat yhdellä painalluksella." },
+  { value: "70", number: "70", label: "Peruselinto", note: "Eloton, tajuton, hengitysvaikeus, rintakipu, yleistila ja AVH." },
+  { value: "71", number: "71", label: "Hapenpuute", note: "Ilmatie-este, kuristuminen ja hukkuminen." },
+  { value: "74", number: "74", label: "Vamma", note: "Putoaminen, haava, kaatuminen, isku ja muu vamma." },
+  { value: "75", number: "75", label: "Onnettom.", note: "Myrkytys, sähkö, palo, lämpö ja kylmä." },
+  { value: "76", number: "76", label: "Vuoto", note: "Verenvuoto ilman vammaa." },
+  { value: "77", number: "77", label: "Sairaus", note: "Sairauskohtaus, sokeri, kouristelu, allergia ja muu sairastuminen." },
+  { value: "78", number: "78", label: "Oire", note: "Vatsakipu, päänsärky, selkä-/raajakipu ja mielenterveys." },
+  { value: "79", number: "79", label: "Kuljetus", note: "Synnytys, siirto ja muut sairaankuljetustehtävät." },
+  { value: "0", number: "0", label: "Väkivalta", note: "Pahoinpitely, ampuminen, puukotus ja muu väkivaltatilanne." },
+  { value: "2", number: "2", label: "Liikenne", note: "Tie-, raide-, vesi-, ilma- ja maastoliikenne." },
+  { value: "4", number: "4", label: "Pelastus", note: "Palo, räjähdys, vaarallinen aine ja ihmisen pelastaminen." },
 ];
+
+const taskGroupByValue = new Map(taskGroups.map((group) => [group.value, group]));
 
 const detailTabs = [
   ["ask", "Kysy"],
@@ -1454,7 +1466,7 @@ const visuals = {
 };
 
 let activeTab = localStorage.getItem("keikkakamu:tab") || "ask";
-let selectedTaskGroup = localStorage.getItem("keikkakamu:taskGroup") || "7";
+let selectedTaskGroup = localStorage.getItem("keikkakamu:taskGroup") || "common";
 
 const dom = {
   codeInput: document.querySelector("#codeInput"),
@@ -1546,8 +1558,16 @@ function setTaskGroup(value, clearInput = true) {
   render();
 }
 
+function groupForTaskCode(code) {
+  if (!code) return "common";
+  if (selectedTaskGroup === "common" && commonTaskCodes.includes(code)) return "common";
+  if (code.startsWith("7") && taskGroupByValue.has(code.slice(0, 2))) return code.slice(0, 2);
+  if (taskGroupByValue.has(code[0])) return code[0];
+  return "common";
+}
+
 function selectTaskEntry(entry) {
-  selectedTaskGroup = entry.code[0];
+  selectedTaskGroup = groupForTaskCode(entry.code);
   localStorage.setItem("keikkakamu:taskGroup", selectedTaskGroup);
   dom.codeInput.value = entry.code;
   render();
@@ -1569,6 +1589,9 @@ function entriesForTaskPicker(parsed) {
     return codeCatalog.filter((entry) => taskEntryMatchesQuery(entry, parsed.query)).slice(0, 32);
   }
 
+  if (selectedTaskGroup === "common") {
+    return commonTaskCodes.map((code) => lookupTaskCode(code)).filter(Boolean);
+  }
   if (selectedTaskGroup === "all") return codeCatalog;
   return codeCatalog.filter((entry) => entry.code.startsWith(selectedTaskGroup));
 }
@@ -1584,7 +1607,7 @@ function taskPickerNote(parsed, entries) {
       : `Hakusanalla "${parsed.raw}" ei löytynyt tehtäväkoodia.`;
   }
   if (selectedTaskGroup === "all") return `Kaikki tehtäväkoodit. Valitse koodi yhdellä painalluksella.`;
-  return taskGroups.find((group) => group.value === selectedTaskGroup)?.note || "Valitse tehtäväkoodi alta.";
+  return taskGroupByValue.get(selectedTaskGroup)?.note || "Valitse tehtäväkoodi alta.";
 }
 
 function findProfile(raw) {
@@ -1792,8 +1815,8 @@ function renderCodeInfo(task, priorityKey) {
 }
 
 function renderTaskPicker(parsed, activeTask) {
-  if (parsed.code && /^[0247]/.test(parsed.code[0]) && selectedTaskGroup !== parsed.code[0]) {
-    selectedTaskGroup = parsed.code[0];
+  if (parsed.code && /^[0247]/.test(parsed.code[0]) && selectedTaskGroup !== groupForTaskCode(parsed.code)) {
+    selectedTaskGroup = groupForTaskCode(parsed.code);
     localStorage.setItem("keikkakamu:taskGroup", selectedTaskGroup);
   }
 
@@ -1816,7 +1839,7 @@ function renderTaskPicker(parsed, activeTask) {
   });
 
   dom.showAllTasksButton.setAttribute("aria-pressed", String(selectedTaskGroup === "all"));
-  dom.showAllTasksButton.textContent = selectedTaskGroup === "all" ? "Ryhmät" : "Kaikki";
+  dom.showAllTasksButton.textContent = selectedTaskGroup === "all" ? "Yleisimmät" : "Kaikki";
 
   const entries = entriesForTaskPicker(parsed);
   dom.taskGroupNote.textContent = taskPickerNote(parsed, entries);
@@ -2011,7 +2034,7 @@ dom.clearButton.addEventListener("click", () => {
   render();
 });
 dom.showAllTasksButton.addEventListener("click", () => {
-  setTaskGroup(selectedTaskGroup === "all" ? "7" : "all");
+  setTaskGroup(selectedTaskGroup === "all" ? "common" : "all");
 });
 dom.copyButton.addEventListener("click", copyBrief);
 document.querySelectorAll('input[name="priority"]').forEach((input) => input.addEventListener("change", render));

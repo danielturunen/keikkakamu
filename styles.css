@@ -239,12 +239,20 @@ h1 {
 }
 
 .task-group-switch {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
   gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.task-group-switch::-webkit-scrollbar {
+  display: none;
 }
 
 .task-group-button {
+  flex: 0 0 auto;
+  width: 92px;
   min-height: 56px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -301,6 +309,7 @@ h1 {
 .task-option-list {
   max-height: 284px;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   overflow-y: auto;
   padding-right: 2px;
@@ -310,7 +319,7 @@ h1 {
 .task-option {
   min-height: 58px;
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) auto;
+  grid-template-columns: 54px minmax(0, 1fr);
   gap: 9px;
   align-items: center;
   border: 1px solid var(--line);
@@ -331,6 +340,7 @@ h1 {
 .task-option.active {
   border-color: var(--teal);
   background: var(--teal-soft);
+  box-shadow: 0 0 0 3px rgba(16, 61, 58, 0.1);
 }
 
 .task-code {
@@ -356,6 +366,7 @@ h1 {
   color: var(--ink);
   font-size: 0.92rem;
   line-height: 1.16;
+  overflow-wrap: anywhere;
 }
 
 .task-title span {
@@ -366,6 +377,8 @@ h1 {
 }
 
 .task-response {
+  grid-column: 2;
+  justify-self: start;
   border-radius: 999px;
   background: #eef4f1;
   color: var(--teal);
@@ -904,6 +917,10 @@ li:last-child {
 
   .target-row span {
     text-align: left;
+  }
+
+  .task-option-list {
+    grid-template-columns: 1fr;
   }
 
   .timeline-node {
