@@ -2,7 +2,18 @@
 
 KeikkaKamu on iPhoneen lisättävä offline-valmis web-sovellus hoitotason ensihoitajan keikkamuistiksi.
 
+**Web-sovellus: https://danielturunen.github.io/keikkakamu/**
+
 Sovellus tukee tehtäväkoodia, A-D-kiireellisyyttä, oirehakua, kuvallisia pikakaavioita, ajallisia tavoitteita ja lähdehuomioita. Se ei tallenna potilastietoja. Se muistaa vain viimeksi valitun koodin ja kiireellisyysluokan samalla laitteella.
+
+## Tehtäväkoodin valinta
+
+Tehtäväkoodi valitaan kahdessa vaiheessa, yhtä selkeästi kuin kiireellisyysluokka:
+
+1. **Tehtäväluokka** ensimmäisen numeron mukaan: 7 Ensihoito, 0 Väkivalta, 2 Liikenne tai 4 Pelastus.
+2. **Tarkenne** valitun luokan alta (esim. 70 Peruselinto, 71 Hapenpuute) – tai "Kaikki" koko luokan koodeille.
+
+Tämän jälkeen valitaan valmis koodi listalta. Voit yhä hakea suoraan koodilla (esim. 703) tai oireella (esim. AVH).
 
 ## Käyttö
 

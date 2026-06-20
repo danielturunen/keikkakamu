@@ -1,4 +1,5 @@
 source-materials/
+.claude/
 .server*.log
 tmp-mobile.png
 node_modules/

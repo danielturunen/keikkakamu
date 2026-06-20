@@ -238,57 +238,79 @@ h1 {
   opacity: 0.42;
 }
 
-.task-group-switch {
-  display: flex;
+/* Taso 1: tehtäväluokka - sama selkeä ruudukko kuin kiireellisyysvalinnassa. */
+.category-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
 }
 
-.task-group-switch::-webkit-scrollbar {
-  display: none;
-}
-
-.task-group-button {
-  flex: 0 0 auto;
-  width: 92px;
-  min-height: 56px;
+.category-button {
+  min-height: 60px;
+  display: grid;
+  align-content: center;
+  gap: 4px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #f8faf9;
-  color: var(--muted);
-  padding: 7px 6px;
+  color: var(--ink);
+  padding: 7px 4px;
   cursor: pointer;
 }
 
-.task-group-button strong,
-.task-group-button span {
+.category-button strong,
+.category-button span {
   display: block;
   text-align: center;
 }
 
-.task-group-button strong {
+.category-button strong {
   color: inherit;
-  font-size: 1.12rem;
+  font-size: 1.32rem;
   line-height: 1;
 }
 
-.task-group-button span {
-  margin-top: 4px;
-  font-size: 0.68rem;
-  font-weight: 800;
+.category-button span {
+  font-size: 0.72rem;
+  font-weight: 850;
   line-height: 1.08;
 }
 
-.task-group-button[aria-selected="true"] {
+.category-button[aria-selected="true"] {
   border-color: var(--teal);
   background: var(--teal);
   color: #fff;
 }
 
-.task-group-button:hover,
-.task-group-button:focus-visible,
+/* Taso 2: tarkenne - pyöreät napit, jotka rivittyvät. */
+.subgroup-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subgroup-button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f8faf9;
+  color: var(--ink);
+  padding: 0 14px;
+  font-size: 0.84rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.subgroup-button[aria-selected="true"] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+
+.category-button:hover,
+.category-button:focus-visible,
+.subgroup-button:hover,
+.subgroup-button:focus-visible,
 .mini-button:hover,
 .mini-button:focus-visible {
   border-color: var(--teal);
@@ -968,16 +990,21 @@ li:last-child {
   .chip,
   .input-shell,
   .task-option,
-  .task-group-button,
+  .category-button,
+  .subgroup-button,
   .status-pill {
     background: var(--panel);
   }
 
-  .priority-switch span {
+  .priority-switch span,
+  .category-button,
+  .subgroup-button {
     background: #151c1a;
   }
 
-  .priority-switch input:checked + span {
+  .priority-switch input:checked + span,
+  .category-button[aria-selected="true"],
+  .subgroup-button[aria-selected="true"] {
     background: #0f5751;
     color: #fff;
   }

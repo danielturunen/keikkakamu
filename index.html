@@ -54,11 +54,10 @@
         </div>
 
         <section class="task-picker" aria-label="Tehtäväkoodin valinta">
-          <div class="picker-head">
-            <p class="picker-label">Tehtäväryhmä</p>
-            <button class="mini-button" id="showAllTasksButton" type="button">Kaikki</button>
-          </div>
-          <div class="task-group-switch" id="taskGroupSwitch" role="tablist" aria-label="Tehtäväryhmä"></div>
+          <p class="picker-label">1. Tehtäväluokka</p>
+          <div class="category-switch" id="taskCategorySwitch" role="tablist" aria-label="Tehtäväluokka"></div>
+          <p class="picker-label" id="subgroupLabel">2. Tarkenna</p>
+          <div class="subgroup-switch" id="taskSubgroupSwitch" role="tablist" aria-label="Tehtäväryhmä"></div>
           <p class="task-group-note" id="taskGroupNote"></p>
           <div class="task-option-list" id="taskOptionList"></div>
         </section>
