@@ -1272,13 +1272,13 @@ const taskCategories = [
   {
     value: "7",
     label: "Ensihoito",
-    note: "Sairaus, vamma ja peruselintoimintojen häiriöt. Valitse tarkenne alta.",
+    note: "Ensihoidon omat tehtävät: peruselintoiminnot, hapenpuute, vamma, onnettomuus, verenvuoto ja sairaus. Valitse tarkenne alta.",
     subgroups: ["70", "71", "74", "75", "76", "77", "78", "79"],
   },
   {
     value: "0",
     label: "Väkivalta",
-    note: "Pahoinpitely, ampuminen, puukotus ja muu väkivaltatilanne.",
+    note: "Poliisijohtoinen. Pahoinpitely tai tappelu: ampuminen, puukotus, potkiminen tai hakkaaminen ja epäselvä tekotapa.",
     subgroups: [],
   },
   {
@@ -1297,26 +1297,27 @@ const taskCategories = [
 
 const categoryByValue = new Map(taskCategories.map((category) => [category.value, category]));
 
+// Alaryhmien nimet lähteen (EH-Info / Ensihoito-opas) tehtäväluokitusotsikoiden mukaan.
 const taskSubgroups = {
-  "70": { label: "Peruselinto", note: "Eloton, tajuton, hengitysvaikeus, rintakipu, yleistila ja AVH." },
-  "71": { label: "Hapenpuute", note: "Ilmatie-este, kuristuminen ja hukkuminen." },
-  "74": { label: "Vamma", note: "Putoaminen, haava, kaatuminen, isku ja muu vamma." },
-  "75": { label: "Onnettom.", note: "Myrkytys, sähkö, palo, lämpö ja kylmä." },
-  "76": { label: "Vuoto", note: "Verenvuoto ilman vammaa." },
-  "77": { label: "Sairaus", note: "Sairauskohtaus, sokeri, kouristelu, allergia ja muu sairastuminen." },
-  "78": { label: "Oire", note: "Vatsakipu, päänsärky, selkä-/raajakipu ja mielenterveys." },
-  "79": { label: "Kuljetus", note: "Synnytys, siirto ja muut sairaankuljetustehtävät." },
-  "20": { label: "Tieliikenne", note: "Tieliikenneonnettomuus." },
-  "21": { label: "Raide", note: "Raideliikenneonnettomuus." },
-  "22": { label: "Vesi", note: "Vesiliikenneonnettomuus." },
-  "23": { label: "Ilma", note: "Ilmaliikenneonnettomuus tai -vaara." },
-  "27": { label: "Maasto", note: "Maastoliikenneonnettomuus." },
-  "40": { label: "Palo", note: "Rakennuspalo." },
-  "41": { label: "Ajoneuvopalo", note: "Liikennevälinepalo." },
-  "44": { label: "Räjähdys", note: "Räjähdys tai sortuma." },
-  "45": { label: "Vaaral. aine", note: "Vaarallisen aineen onnettomuus." },
-  "48": { label: "Pelastam.", note: "Ihmisen pelastaminen." },
-  "49": { label: "Maan alla", note: "Onnettomuustilanne maan alla." },
+  "70": { label: "Peruselintoiminta", note: "Eloton, tajuton, hengitysvaikeus, rintakipu, rytmihäiriö, AVH ja hoitolaitossiirto." },
+  "71": { label: "Hapenpuute", note: "Ilmatie-este, hirttäytyminen tai kuristuminen ja hukkuminen." },
+  "74": { label: "Vamma (mekaaninen)", note: "Putoaminen, haava, kaatuminen, isku ja muu mekaaninen vamma." },
+  "75": { label: "Onnettomuus (ei-mekaaninen)", note: "Kaasumyrkytys, myrkytys, sähköisku, palovamma, ylilämpö ja alilämpö." },
+  "76": { label: "Verenvuoto (ilman vammaa)", note: "Verenvuoto suusta, gynekologinen/urologinen, korva/nenä ja sääri/muu." },
+  "77": { label: "Sairaus (löydös)", note: "Sairauskohtaus, sokeri, kouristelu, allergia, muu sairastuminen ja oksentelu." },
+  "78": { label: "Sairaus (oire)", note: "Vatsakipu, pää-/niskakipu, selkä-/lonkka-/raaja-/vartalokipu ja mielenterveys." },
+  "79": { label: "Sairaankuljetus", note: "Synnytys, hoitolaitossiirto, varallaolo ja muut sairaankuljetustehtävät." },
+  "20": { label: "Tieliikenneonnettomuus", note: "Tieliikenneonnettomuus, myös maan alla." },
+  "21": { label: "Raideliikenneonnettomuus", note: "Raideliikenneonnettomuus, myös maan alla." },
+  "22": { label: "Vesiliikenneonnettomuus", note: "Vesiliikenneonnettomuus." },
+  "23": { label: "Ilmaliikenneonnettomuus", note: "Ilmaliikenneonnettomuus tai -vaara." },
+  "27": { label: "Maastoliikenne", note: "Maastoliikenneonnettomuus." },
+  "40": { label: "Rakennuspalo", note: "Rakennuspalo." },
+  "41": { label: "Liikennevälinepalo", note: "Liikennevälinepalo." },
+  "44": { label: "Räjähdys tai sortuma", note: "Räjähdys, sortuma tai niiden vaara." },
+  "45": { label: "Vaarallisen aineen onnettomuus", note: "Vaarallisen aineen onnettomuus." },
+  "48": { label: "Ihmisen pelastaminen", note: "Ihmisen pelastaminen vedestä, puristuksista tai korkealta/alhaalta." },
+  "49": { label: "Onnettomuus maan alla", note: "Onnettomuustilanne: muu, maan alla." },
 };
 
 const detailTabs = [
