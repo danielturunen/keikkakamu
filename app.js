@@ -9,6 +9,11 @@ const sources = {
     meta: "paikallinen koonti: tehtäväkoodit, vasteet ja ajalliset tavoitteet",
     local: true,
   },
+  ensihoitoOnline: {
+    title: "Ensihoito-online: tehtäväkoodit ja rytmihäiriöt",
+    meta: "tehtäväkoodien kokoluokat, kiireellisyysluokat ja rytmien tunnistus",
+    url: "https://www.ensihoito-online.fi/ensihoidon-tehtavakoodit/",
+  },
   finlex: {
     title: "STM / Finlex 585/2017",
     meta: "ensihoitopalvelu ja palvelutasopäätös",
@@ -71,12 +76,13 @@ const priorityProfiles = {
 };
 
 const taskCodes = [
-  ["700", "Peruselintoiminnan häiriö: eloton", "A, B", "arrest"],
+  // Ensihoito (7-alkuiset) ja poliisijohtoiset (0-alkuiset)
+  ["700", "Peruselintoiminnan häiriö: eloton", "A, B", "arrest", "Vasteeseen liitetään automaattisesti lääkäri- ja pelastusyksikkö."],
   ["701", "Peruselintoiminnan häiriö: elvytys", "A", "arrest"],
   ["702", "Peruselintoiminnan häiriö: tajuttomuus", "A, B", "unconscious"],
   ["703", "Peruselintoiminnan häiriö: hengitysvaikeus", "A, B, C", "dyspnea"],
   ["704", "Peruselintoiminnan häiriö: rintakipu", "A, B, C", "chestPain"],
-  ["705", "Peruselintoiminnan häiriö: rytmihäiriö", "A, B, C", "chestPain"],
+  ["705", "Peruselintoiminnan häiriö: rytmihäiriö", "A, B, C", "arrhythmia"],
   ["706", "Peruselintoiminnan häiriö: aivoverenkiertohäiriö", "B, C", "stroke"],
   ["707", "Ensihoitopalveluun kuuluva hoitolaitossiirto", "B, C, D", "transport"],
   ["711", "Hapenpuute: ilmatie-este", "A, B", "airway"],
@@ -109,34 +115,40 @@ const taskCodes = [
   ["784", "Raajakipu", "C, D", "headachePain"],
   ["785", "Mielenterveysongelma", "C, D", "mentalHealth"],
   ["786", "Vartalokipu", "B, C, D", "headachePain"],
-  ["790", "Hälytys puhelun aikana", "B", "transport"],
+  ["790", "Hälytys puhelun aikana", "B", "transport", "Riskialtis koodi: muuttuu usein elottomuustehtäväksi (A700)."],
   ["791", "Synnytys", "A, B, C, D", "birth"],
   ["792", "Varautuminen ensihoitotehtävään, varallaolo", "C", "transport"],
   ["793", "Hoitolaitossiirto", "A, B, C, D", "transport"],
   ["794", "Muu sairaankuljetustehtävä, aikatilaustehtävä", "D", "transport"],
   ["796", "Monipotilastilanne, suuronnettomuus", "A, B", "trauma"],
-  // Poliisijohtoiset (0-alkuiset): pahoinpitely tai tappelu
   ["031", "Pahoinpitely: ampuminen", "A, B", "trauma"],
   ["032", "Pahoinpitely: puukotus", "A, B, C", "trauma"],
   ["033", "Pahoinpitely: potkiminen tai hakkaaminen", "A, B, C", "trauma"],
   ["034", "Pahoinpitely: tekotapa epäselvä", "B", "trauma"],
-  // Pelastusjohtoiset (2-alkuiset): liikenneonnettomuudet. Viimeinen numero = koko.
+  // Pelastusjohtoiset: liikenne (2-) ja onnettomuus tai vaarallinen tilanne (4-).
+  // Koon määritelmät hätäkeskuksen tehtäväkoodiluettelosta (ensihoito-online.fi).
   ["200", "Tieliikenne: muu tai onnettomuuden uhka", "B, C", "trauma"],
-  ["202", "Tieliikenne: pieni", "B, C", "trauma"],
-  ["203", "Tieliikenne: keskisuuri", "A, B", "trauma"],
-  ["204", "Tieliikenne: suuri", "A, B", "trauma"],
-  ["206", "Tieliikenne maan alla: pieni", "B, C", "trauma"],
-  ["207", "Tieliikenne maan alla: keskisuuri", "A, B", "trauma"],
-  ["208", "Tieliikenne maan alla: suuri", "A, B", "trauma"],
+  ["201", "Tieliikenne: peltikolari tai suistuminen", "C, D", "trauma", "Peltikolari tai suistuminen."],
+  ["202", "Tieliikenne: pieni", "B, C", "trauma", "Lievästi loukkaantuneita."],
+  ["203", "Tieliikenne: keskisuuri", "A, B", "trauma", "Loukkaantuneita, haittaa liikenteelle."],
+  ["204", "Tieliikenne: suuri", "A, B", "trauma", "Vakavasti loukkaantuneita, estää liikenteen."],
+  ["205", "Tieliikenne: eläin osallisena", "D", "trauma", "Ei henkilövahinkoja."],
+  ["206", "Tieliikenne maan alla: pieni", "B, C", "trauma", "Lievästi loukkaantuneita."],
+  ["207", "Tieliikenne maan alla: keskisuuri", "A, B", "trauma", "Loukkaantuneita, haittaa liikenteelle."],
+  ["208", "Tieliikenne maan alla: suuri", "A, B", "trauma", "Vakavasti loukkaantuneita, estää liikenteen."],
   ["210", "Raideliikenne: muu", "B, C", "trauma"],
-  ["212", "Raideliikenne: pieni", "B, C", "trauma"],
-  ["213", "Raideliikenne: keskisuuri", "A, B", "trauma"],
-  ["214", "Raideliikenne: suuri", "A, B", "trauma"],
-  ["216", "Raideliikenne maan alla: pieni", "B, C", "trauma"],
-  ["217", "Raideliikenne maan alla: keskisuuri", "A, B", "trauma"],
-  ["218", "Raideliikenne maan alla: suuri", "A, B", "trauma"],
-  ["222", "Vesiliikenne: keskisuuri", "A, B", "drowning"],
-  ["223", "Vesiliikenne: suuri", "A, B", "drowning"],
+  ["211", "Raideliikenne: peltikolari", "C, D", "trauma", "Peltikolari."],
+  ["212", "Raideliikenne: pieni", "B, C", "trauma", "Lievästi loukkaantuneita."],
+  ["213", "Raideliikenne: keskisuuri", "A, B", "trauma", "Loukkaantuneita, haittaa liikenteelle."],
+  ["214", "Raideliikenne: suuri", "A, B", "trauma", "Vakavasti loukkaantuneita, estää liikenteen."],
+  ["215", "Raideliikenne: eläin osallisena", "D", "trauma", "Ei henkilövahinkoja."],
+  ["216", "Raideliikenne maan alla: pieni", "B, C", "trauma", "Lievästi loukkaantuneita."],
+  ["217", "Raideliikenne maan alla: keskisuuri", "A, B", "trauma", "Loukkaantuneita, haittaa liikenteelle."],
+  ["218", "Raideliikenne maan alla: suuri", "A, B", "trauma", "Vakavasti loukkaantuneita, estää liikenteen."],
+  ["220", "Vesiliikenne: muu", "B, C", "drowning"],
+  ["221", "Vesiliikenne: pieni", "B, C", "drowning", "Pienvene, ei hukkumisvaaraa."],
+  ["222", "Vesiliikenne: keskisuuri", "A, B", "drowning", "Loukkaantuneita, hukkumisvaara."],
+  ["223", "Vesiliikenne: suuri", "A, B", "drowning", "Matkustaja-alus tai rahtilaiva, myös ympäristövaara."],
   ["231", "Ilmaliikenne onnettomuus: pieni", "B, C", "trauma"],
   ["232", "Ilmaliikenne onnettomuus: keskisuuri", "A, B", "trauma"],
   ["233", "Ilmaliikenne onnettomuus: suuri", "A, B", "trauma"],
@@ -144,24 +156,61 @@ const taskCodes = [
   ["235", "Ilmaliikenne vaara: keskisuuri", "B, C", "trauma"],
   ["236", "Ilmaliikenne vaara: suuri", "B, C", "trauma"],
   ["271", "Maastoliikenneonnettomuus", "A, B, C", "trauma"],
-  // Pelastusjohtoiset (4-alkuiset): onnettomuus tai vaarallinen tilanne.
-  ["401", "Rakennuspalo: pieni", "tilannekohtainen", "toxicExposure"],
-  ["402", "Rakennuspalo: keskisuuri", "tilannekohtainen", "toxicExposure"],
-  ["403", "Rakennuspalo: suuri", "tilannekohtainen", "toxicExposure"],
-  ["411", "Liikennevälinepalo: pieni", "tilannekohtainen", "thermalElectrical"],
-  ["412", "Liikennevälinepalo: keskisuuri", "tilannekohtainen", "thermalElectrical"],
-  ["413", "Liikennevälinepalo: suuri", "tilannekohtainen", "thermalElectrical"],
-  ["441", "Räjähdys tai sortuma: pieni", "tilannekohtainen", "trauma"],
-  ["442", "Räjähdys tai sortuma: keskisuuri", "tilannekohtainen", "trauma"],
-  ["443", "Räjähdys tai sortuma: suuri", "tilannekohtainen", "trauma"],
+  ["401", "Rakennuspalo: pieni", "tilannekohtainen", "toxicExposure", "Pieni rajattu palo tai tarkistustehtävä."],
+  ["402", "Rakennuspalo: keskisuuri", "tilannekohtainen", "toxicExposure", "Huoneisto tai asuinrakennus."],
+  ["403", "Rakennuspalo: suuri", "tilannekohtainen", "toxicExposure", "Laajeneva palo tai suuri rakennus."],
+  ["404", "Rakennuspalo maan alla: pieni", "tilannekohtainen", "toxicExposure", "Pieni rajattu palo."],
+  ["405", "Rakennuspalo maan alla: keskisuuri", "tilannekohtainen", "toxicExposure", "Huoneisto tai vastaava."],
+  ["406", "Rakennuspalo maan alla: suuri", "tilannekohtainen", "toxicExposure", "Laajeneva palo."],
+  ["411", "Liikennevälinepalo: pieni", "tilannekohtainen", "thermalElectrical", "Mopo, henkilö- tai pakettiauto, vene."],
+  ["412", "Liikennevälinepalo: keskisuuri", "tilannekohtainen", "thermalElectrical", "Kuorma-auto tai bussi."],
+  ["413", "Liikennevälinepalo: suuri", "tilannekohtainen", "thermalElectrical", "Säiliöauto, juna tai laiva."],
+  ["414", "Liikennevälinepalo maan alla: pieni", "tilannekohtainen", "thermalElectrical", "Henkilöauto tai vastaava."],
+  ["415", "Liikennevälinepalo maan alla: keskisuuri", "tilannekohtainen", "thermalElectrical", "Kuorma-auto tai bussi."],
+  ["416", "Liikennevälinepalo maan alla: suuri", "tilannekohtainen", "thermalElectrical", "Säiliöauto tai juna."],
+  ["420", "Savuhavainto tai tarkastustehtävä", "tilannekohtainen", "toxicExposure", "Koodi tarkentuu kohteessa."],
+  ["421", "Maastopalo: pieni", "tilannekohtainen", "toxicExposure", "Noin 2 aaria tai vähemmän."],
+  ["422", "Maastopalo: keskisuuri", "tilannekohtainen", "toxicExposure", "Yli 2 aaria."],
+  ["423", "Maastopalo: suuri", "tilannekohtainen", "toxicExposure", "Laaja alue tai uhkaava palo."],
+  ["424", "Turvetuotantoaluepalo: pieni", "tilannekohtainen", "toxicExposure"],
+  ["425", "Turvetuotantoaluepalo: keskisuuri", "tilannekohtainen", "toxicExposure"],
+  ["426", "Turvetuotantoaluepalo: suuri", "tilannekohtainen", "toxicExposure"],
+  ["431", "Tulipalo muu: pieni", "tilannekohtainen", "toxicExposure", "Pieni rajattu palo, esim. roskalaatikko."],
+  ["432", "Tulipalo muu: keskisuuri", "tilannekohtainen", "toxicExposure", "Suurehko tai laajeneva palo."],
+  ["433", "Tulipalo muu: suuri", "tilannekohtainen", "toxicExposure", "Suuri tai laajeneva palo, esim. öljyvarasto."],
+  ["434", "Tulipalo muu maan alla: pieni", "tilannekohtainen", "toxicExposure"],
+  ["435", "Tulipalo muu maan alla: keskisuuri", "tilannekohtainen", "toxicExposure"],
+  ["436", "Tulipalo muu maan alla: suuri", "tilannekohtainen", "toxicExposure"],
+  ["441", "Räjähdys tai sortuma: pieni", "tilannekohtainen", "trauma", "Ulkona tai vastaavaa, vähäiset vauriot."],
+  ["442", "Räjähdys tai sortuma: keskisuuri", "tilannekohtainen", "trauma", "Omakotitalossa, vauriot vähäistä suuremmat."],
+  ["443", "Räjähdys tai sortuma: suuri", "tilannekohtainen", "trauma", "Kerros- tai liikerakennuksessa, vauriot suuret."],
   ["444", "Räjähdys- tai sortumavaara", "tilannekohtainen", "trauma"],
-  ["451", "Vaarallinen aine: pieni", "tilannekohtainen", "toxicExposure"],
-  ["452", "Vaarallinen aine: keskisuuri", "tilannekohtainen", "toxicExposure"],
-  ["453", "Vaarallinen aine: suuri", "tilannekohtainen", "toxicExposure"],
+  ["451", "Vaarallinen aine: pieni", "tilannekohtainen", "toxicExposure", "Vaaratilanne tai rajattu vuoto."],
+  ["452", "Vaarallinen aine: keskisuuri", "tilannekohtainen", "toxicExposure", "Suurehko tai laajeneva vuoto."],
+  ["453", "Vaarallinen aine: suuri", "tilannekohtainen", "toxicExposure", "Suuri tai nopeasti laajeneva vuoto."],
+  ["455", "Vaarallinen aine: vaara", "tilannekohtainen", "toxicExposure"],
+  ["456", "Ydinvoimalaitos: varautumistilanne", "tilannekohtainen", "toxicExposure"],
+  ["457", "Ydinvoimalaitos: laitoshätätilanne", "tilannekohtainen", "toxicExposure"],
+  ["458", "Ydinvoimalaitos: yleishätätilanne", "tilannekohtainen", "toxicExposure"],
+  ["461", "Vahingontorjunta: pieni", "tilannekohtainen", "trauma", "Kaatunut puu tai vesivahinko."],
+  ["462", "Vahingontorjunta: keskisuuri", "tilannekohtainen", "trauma", "Suurehko myrskyvaurio."],
+  ["463", "Vahingontorjunta: suuri", "tilannekohtainen", "trauma", "Merkittäviä omaisuusvahinkoja."],
+  ["471", "Öljy- tai ympäristövahinko maalla: pieni", "tilannekohtainen", "toxicExposure", "Vaaratilanne tai rajattu vuoto."],
+  ["472", "Öljy- tai ympäristövahinko maalla: keskisuuri", "tilannekohtainen", "toxicExposure", "Suurehko tai laajeneva vuoto."],
+  ["473", "Öljy- tai ympäristövahinko maalla: suuri", "tilannekohtainen", "toxicExposure", "Suuri tai nopeasti laajeneva vuoto."],
+  ["474", "Öljy- tai ympäristövahinko vesistössä: pieni", "tilannekohtainen", "toxicExposure", "Rajattu vuoto."],
+  ["475", "Öljy- tai ympäristövahinko vesistössä: keskisuuri", "tilannekohtainen", "toxicExposure", "Suurehko tai laajeneva vuoto."],
+  ["476", "Öljy- tai ympäristövahinko vesistössä: suuri", "tilannekohtainen", "toxicExposure", "Suuri tai nopeasti laajeneva vuoto."],
+  ["477", "Öljy- tai ympäristövahinko: vaara", "tilannekohtainen", "toxicExposure"],
   ["480", "Ihmisen pelastaminen: muu", "tilannekohtainen", "trauma"],
+  ["481", "Ihmisen pelastaminen: etsintä", "tilannekohtainen", "trauma"],
+  ["482", "Ihmisen pelastaminen: avunanto", "tilannekohtainen", "trauma"],
   ["483", "Ihmisen pelastaminen vedestä", "tilannekohtainen", "drowning"],
+  ["484", "Ihmisen pelastaminen: pintapelastus", "tilannekohtainen", "drowning"],
+  ["485", "Ihmisen pelastaminen maastosta", "tilannekohtainen", "trauma"],
   ["486", "Ihmisen pelastaminen puristuksista", "tilannekohtainen", "trauma"],
   ["487", "Ihmisen pelastaminen ylhäältä tai alhaalta", "tilannekohtainen", "trauma"],
+  ["490", "Onnettomuustilanne maan päällä", "tilannekohtainen", "trauma", "Epäselvä tilanne, koodi tarkentuu."],
   ["492", "Onnettomuus maan alla: keskisuuri", "tilannekohtainen", "toxicExposure"],
   ["493", "Onnettomuus maan alla: suuri", "tilannekohtainen", "toxicExposure"],
 ];
@@ -169,10 +218,12 @@ const taskCodes = [
 // Kaikki tehtäväkoodit on lueteltu nyt suoraan taskCodes-taulukossa (lähde: EH-Info / Ensihoito-opas).
 const rangeCodes = [];
 
-const codeByValue = new Map(taskCodes.map(([code, title, response, profile]) => [code, { code, title, response, profile }]));
+const codeByValue = new Map(
+  taskCodes.map(([code, title, response, profile, detail]) => [code, { code, title, response, profile, detail }]),
+);
 
 const codeCatalog = [
-  ...taskCodes.map(([code, title, response, profile]) => ({ code, title, response, profile })),
+  ...taskCodes.map(([code, title, response, profile, detail]) => ({ code, title, response, profile, detail })),
   ...rangeCodes.flatMap((range) =>
     Array.from({ length: range.to - range.from + 1 }, (_, index) => {
       const code = String(range.from + index).padStart(3, "0");
@@ -429,6 +480,54 @@ const profiles = {
       { label: "Kuljetuskunto", value: "16-30 min", source: "PDF s. 73-74" },
     ],
     sourceKeys: ["guidePdf", "cleanMd"],
+  },
+  arrhythmia: {
+    id: "arrhythmia",
+    label: "Rytmihäiriö",
+    visual: "arrhythmia",
+    aliases: ["rytmihäiriö", "rytmi", "tykytys", "takykardia", "bradykardia", "eteisvärinä", "flimmeri", "flutteri", "svt", "kammiotakykardia", "fa"],
+    headline: "Epävakaus ratkaisee, ei rytmin nimi. Käy SHIT-kriteerit läpi ennen kuin mietit diagnoosia.",
+    first: [
+      "ABCDE, syke, verenpaine, tajunta ja ihon lämpö.",
+      "12-kytkentäinen EKG ja monitori heti, defibrillaattori potilaan viereen.",
+      "Arvioi SHIT: sokki, hengenahdistus, iskemia, tajunnan häiriö.",
+      "Suoniyhteys ja elvytysvalmius jo ennen hoitopäätöstä.",
+    ],
+    ask: [
+      "Milloin tykytys alkoi ja onko kestänyt yli vai alle 48 tuntia?",
+      "Aiemmat rytmihäiriöt, rytminsiirrot, tahdistin ja WPW-oireyhtymä.",
+      "Beetasalpaaja, antikoagulaatio, digoksiini, päihteet ja viimeisin ateria.",
+      "Liittyykö rintakipu, pyörtyminen, hengenahdistus tai yleistilan lasku?",
+    ],
+    assess: [
+      "Kapea vai leveä QRS, säännöllinen vai epäsäännöllinen, taajuus.",
+      "Epäsäännöllinen ilman F-aaltoja sopii eteisvärinään, F-aallot lepatukseen.",
+      "Kapea, säännöllinen ja ilman P-aaltoja 120-200 sopii SVT:hen.",
+      "Iäkkään sydänpotilaan leveäkompleksinen takykardia on lähes aina kammioperäinen.",
+    ],
+    actions: [
+      "Epävakaa eli SHIT-positiivinen hoidetaan sähköllä: synkronoitu kardioversio alueohjeen mukaan.",
+      "Synkronointi iskee R-piikkiin, koska T-aaltoon osuminen voi laukaista kammiovärinän.",
+      "Vakaassa kapeakompleksisessa kokeile ensin modifioitua Valsalvaa, sitten adenosiini ohjeen mukaan.",
+      "Eteisvärinässä syketavoite on alle 110, tavallisesti beetasalpaajalla.",
+    ],
+    transport: [
+      "Ennakkoilmoitus, jos potilas on epävakaa, rytmi kääntyi tai tarvitaan rytminsiirtoa.",
+      "Ota EKG-nauhat mukaan: alkurytmi, hoidon aikainen ja lopputilanne.",
+      "Rytminsiirtoa varten potilaan tulee olla noin 6 tuntia syömättä.",
+    ],
+    risks: [
+      "WPW ja eteisvärinä yhdessä: syke voi ylittää 250 ja tavanomainen hoito on vaarallinen.",
+      "Totaaliblokissa atropiini ei tehoa, koska sinussolmukkeesta ei johdu impulsseja.",
+      "Yli 48 tuntia jatkunut eteisvärinä nostaa aivoinfarktin riskiä rytminsiirrossa.",
+      "Nopea rytmi vähentää sepelvaltimovirtausta ja voi itsessään aiheuttaa iskemian.",
+    ],
+    targets: [
+      { label: "EKG ja rytmidiagnoosi", value: "noin 10 min", source: "Ensihoito-online: rytmihäiriö" },
+      { label: "Epävakaan hoitopäätös", value: "viiveettä", source: "Ensihoito-online: SHIT-kriteerit" },
+      { label: "Uudelleenarvio hoidon jälkeen", value: "5-10 min", source: "Ensihoito-opas" },
+    ],
+    sourceKeys: ["ensihoitoOnline", "guidePdf"],
   },
   chestPain: {
     id: "chestPain",
@@ -1291,7 +1390,7 @@ const taskCategories = [
     value: "4",
     label: "Pelastus",
     note: "Pelastusjohtoinen. Palo, räjähdys, vaarallinen aine ja ihmisen pelastaminen. Koon (pieni/keskisuuri/suuri) määrää hätäkeskuksen riskinarvio onnettomuuden laajuudesta.",
-    subgroups: ["40", "41", "44", "45", "48", "49"],
+    subgroups: ["40", "41", "42", "43", "44", "45", "46", "47", "48", "49"],
   },
 ];
 
@@ -1307,17 +1406,21 @@ const taskSubgroups = {
   "77": { label: "Sairaus (löydös)", note: "Sairauskohtaus, sokeri, kouristelu, allergia, muu sairastuminen ja oksentelu." },
   "78": { label: "Sairaus (oire)", note: "Vatsakipu, pää-/niskakipu, selkä-/lonkka-/raaja-/vartalokipu ja mielenterveys." },
   "79": { label: "Sairaankuljetus", note: "Synnytys, hoitolaitossiirto, varallaolo ja muut sairaankuljetustehtävät." },
-  "20": { label: "Tieliikenneonnettomuus", note: "Tieliikenneonnettomuus, myös maan alla." },
+  "20": { label: "Tieliikenneonnettomuus", note: "Tieliikenneonnettomuus, myös maan alla. Pieni = lievästi loukkaantuneita, keskisuuri = loukkaantuneita ja haittaa liikenteelle, suuri = vakavasti loukkaantuneita ja liikenne estyy." },
   "21": { label: "Raideliikenneonnettomuus", note: "Raideliikenneonnettomuus, myös maan alla." },
-  "22": { label: "Vesiliikenneonnettomuus", note: "Vesiliikenneonnettomuus." },
+  "22": { label: "Vesiliikenneonnettomuus", note: "Vesiliikenneonnettomuus. Pieni = pienvene ilman hukkumisvaaraa, suuri = matkustaja-alus tai rahtilaiva." },
   "23": { label: "Ilmaliikenneonnettomuus", note: "Ilmaliikenneonnettomuus tai -vaara." },
   "27": { label: "Maastoliikenne", note: "Maastoliikenneonnettomuus." },
-  "40": { label: "Rakennuspalo", note: "Rakennuspalo." },
-  "41": { label: "Liikennevälinepalo", note: "Liikennevälinepalo." },
-  "44": { label: "Räjähdys tai sortuma", note: "Räjähdys, sortuma tai niiden vaara." },
-  "45": { label: "Vaarallisen aineen onnettomuus", note: "Vaarallisen aineen onnettomuus." },
+  "40": { label: "Rakennuspalo", note: "Rakennuspalo, myös maan alla. Koko: pieni = rajattu palo, keskisuuri = huoneisto, suuri = laajeneva tai suuri rakennus." },
+  "41": { label: "Liikennevälinepalo", note: "Liikennevälinepalo. Koko: pieni = henkilöauto tai vene, keskisuuri = kuorma-auto tai bussi, suuri = säiliöauto, juna tai laiva." },
+  "42": { label: "Maastopalo", note: "Maasto- ja turvetuotantoaluepalo sekä savuhavainto. Pieni = noin 2 aaria tai vähemmän." },
+  "43": { label: "Muu tulipalo", note: "Muu tulipalo, myös maan alla." },
+  "44": { label: "Räjähdys tai sortuma", note: "Räjähdys, sortuma tai niiden vaara. Koko kertoo vaurioiden laajuuden." },
+  "45": { label: "Vaarallinen aine", note: "Vaarallisen aineen onnettomuus ja ydinvoimalaitostilanteet. Koko kertoo vuodon laajuuden." },
+  "46": { label: "Vahingontorjunta", note: "Myrskyvauriot, kaatuneet puut ja vesivahingot." },
+  "47": { label: "Öljy- tai ympäristövahinko", note: "Öljy- ja ympäristövahinko maalla tai vesistössä." },
   "48": { label: "Ihmisen pelastaminen", note: "Ihmisen pelastaminen vedestä, puristuksista tai korkealta/alhaalta." },
-  "49": { label: "Onnettomuus maan alla", note: "Onnettomuustilanne: muu, maan alla." },
+  "49": { label: "Onnettomuustilanne: muu", note: "Epäselvä onnettomuustilanne maan päällä tai maan alla. Koodi tarkentuu kohteessa." },
 };
 
 const detailTabs = [
@@ -1372,6 +1475,16 @@ const visuals = {
       ["3", "Turvotus", "ääni, kieli, stridor"],
       ["4", "Este", "näkyykö turvallisesti"],
       ["5", "Valmius", "BVM, imu, apu"],
+    ],
+  },
+  arrhythmia: {
+    type: "flow",
+    title: "Epävakaa rytmihäiriö: SHIT",
+    items: [
+      ["S", "Sokki", "systolinen alle 90"],
+      ["H", "Hengenahdistus", "työ ja SpO2"],
+      ["I", "Iskemia", "rintakipu, ST-muutos"],
+      ["T", "Tajunta", "sekavuus tai tajuttomuus"],
     ],
   },
   cardiac: {
@@ -1914,7 +2027,8 @@ function renderCodeInfo(task, priorityKey) {
     .map((item) => item.trim())
     .filter((item) => /^[ABCD]$/.test(item));
   const mismatch = allowed.length > 0 && !allowed.includes(priorityKey);
-  dom.codeInfo.textContent = `${task.code} - ${task.title}. Lähteen vaste: ${task.response}.`;
+  dom.codeInfo.textContent = `${task.code} – ${task.title}. Lähteen vaste: ${task.response}.`;
+  if (task.detail) dom.codeInfo.textContent += ` ${task.detail}`;
   if (mismatch) {
     dom.codeInfo.classList.add("warning");
     dom.codeInfo.textContent += ` Valittu ${priorityKey} ei ole kooditaulukon tavallinen vaste - tarkista hätäkeskuksen tieto, tilanne ja alueohje.`;
@@ -2008,7 +2122,7 @@ function renderTaskPicker(parsed, activeTask) {
     const title = document.createElement("strong");
     title.textContent = shortTaskTitle(entry.title);
     const group = document.createElement("span");
-    group.textContent = profiles[entry.profile]?.label || entry.title;
+    group.textContent = entry.detail || profiles[entry.profile]?.label || entry.title;
     copy.append(title, group);
 
     const response = document.createElement("span");
