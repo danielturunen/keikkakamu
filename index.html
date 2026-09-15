@@ -2,8 +2,13 @@
 <html lang="fi">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#103d3a" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,115 +24,159 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="app-shell">
-      <header class="topbar">
-        <div class="brand-lockup">
-          <img class="brand-icon" src="assets/icon.svg" alt="" width="44" height="44" />
-          <div>
-            <h1>KeikkaKamu</h1>
+    <div class="app">
+      <header class="navbar">
+        <div class="nav-inner">
+          <div class="nav-brand">
+            <img class="nav-logo" src="assets/icon.svg" alt="" width="26" height="26" />
+            <span class="nav-name">KeikkaKamu</span>
+            <span class="net-dot" id="networkStatus" role="status" aria-label="Yhteystila"></span>
           </div>
-        </div>
-        <div class="top-actions">
-          <span class="status-pill" id="networkStatus">Offline valmis</span>
-          <button class="icon-button" id="copyButton" type="button" aria-label="Kopioi yhteenveto" title="Kopioi yhteenveto">
+          <button class="nav-action" id="copyButton" type="button" aria-label="Kopioi yhteenveto">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-1v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V7Zm2 1h3a3 3 0 0 1 3 3v3h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v1Zm-3 2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H7Z" />
+              <path
+                d="M8 7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-1v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V7Zm2 1h3a3 3 0 0 1 3 3v3h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v1Zm-3 2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H7Z"
+              />
             </svg>
           </button>
         </div>
       </header>
 
-      <section class="control-panel" aria-label="Keikan tiedot">
-        <div class="field-row">
-          <label for="codeInput">Tehtäväkoodi tai oire</label>
-          <div class="input-shell">
-            <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M10.5 5a5.5 5.5 0 0 1 4.36 8.85l3.64 3.65-1.4 1.41-3.65-3.64A5.5 5.5 0 1 1 10.5 5Zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
-            </svg>
-            <input id="codeInput" type="search" inputmode="text" autocomplete="off" placeholder="703, AVH, hengitys..." />
-            <button class="icon-button small" id="clearButton" type="button" aria-label="Tyhjennä" title="Tyhjennä">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m12 10.59 4.3-4.3 1.41 1.42-4.3 4.29 4.3 4.3-1.42 1.41-4.29-4.3-4.3 4.3-1.41-1.42 4.3-4.29-4.3-4.3 1.42-1.41 4.29 4.3Z" />
-              </svg>
-            </button>
+      <main class="content">
+        <section class="hero" id="hero" data-tone="red" aria-live="polite">
+          <div class="hero-row">
+            <span class="hero-code" id="heroCode">703</span>
+            <span class="hero-prio" id="heroPrio">A</span>
           </div>
-        </div>
-
-        <section class="task-picker" aria-label="Tehtäväkoodin valinta">
-          <p class="picker-label">1. Tehtäväluokka</p>
-          <div class="category-switch" id="taskCategorySwitch" role="tablist" aria-label="Tehtäväluokka"></div>
-          <p class="picker-label" id="subgroupLabel">2. Tarkenna</p>
-          <div class="subgroup-switch" id="taskSubgroupSwitch" role="tablist" aria-label="Tehtäväryhmä"></div>
-          <p class="task-group-note" id="taskGroupNote"></p>
-          <div class="task-option-list" id="taskOptionList"></div>
+          <h1 class="hero-title" id="heroTitle">Hengitysvaikeus</h1>
+          <p class="hero-meta" id="heroMeta"></p>
+          <p class="hero-note" id="heroNote"></p>
         </section>
 
-        <fieldset class="priority-switch" aria-label="Kiireellisyys">
-          <legend>Kiireellisyys</legend>
-          <label><input type="radio" name="priority" value="A" checked /><span>A</span></label>
-          <label><input type="radio" name="priority" value="B" /><span>B</span></label>
-          <label><input type="radio" name="priority" value="C" /><span>C</span></label>
-          <label><input type="radio" name="priority" value="D" /><span>D</span></label>
-        </fieldset>
+        <section class="card accent">
+          <h2 class="card-title">Ensimmäinen minuutti</h2>
+          <ul class="checklist" id="firstMinuteList"></ul>
+        </section>
 
-        <div class="quick-row" id="quickChips" aria-label="Nopeat valinnat"></div>
-        <p class="safety-strip">Ei potilaan henkilötietoja. Noudata oman alueen ohjeita, lääkärikonsultaatiota ja tilannejohtoa.</p>
-      </section>
+        <section class="card">
+          <h2 class="card-title">Tilannekuva</h2>
+          <div class="visual" id="visualCard"></div>
+        </section>
 
-      <section class="priority-band" id="priorityBand" aria-live="polite">
-        <div>
-          <p class="band-label" id="matchLabel">Yleinen keikka</p>
-          <h2 id="priorityTitle">A - välitön</h2>
-        </div>
-        <p id="priorityText"></p>
-      </section>
+        <section class="card">
+          <h2 class="card-title">Keikkamuisti</h2>
+          <div class="segmented" id="detailTabs" role="tablist" aria-label="Muistilistan osiot"></div>
+          <ul class="checklist" id="detailList"></ul>
+        </section>
 
-      <section class="result-grid" aria-label="Muistilista">
-        <article class="result-card wide">
-          <div class="card-head">
-            <h2>Ensimmäinen minuutti</h2>
-          </div>
-          <ul id="firstMinuteList"></ul>
-        </article>
-
-        <article class="result-card wide">
-          <div class="card-head">
-            <h2>Tilannekuva</h2>
-          </div>
-          <div class="visual-card" id="visualCard"></div>
-        </article>
-
-        <article class="result-card wide detail-card">
-          <div class="card-head">
-            <h2>Keikkamuisti</h2>
-          </div>
-          <div class="tabbar" id="detailTabs" role="tablist" aria-label="Muistilistan osiot"></div>
-          <ul id="detailList" class="detail-list"></ul>
-        </article>
-
-        <article class="result-card">
-          <div class="card-head">
-            <h2>Ajalliset tavoitteet</h2>
-          </div>
-          <div id="clinicalTargets" class="target-list"></div>
+        <section class="card">
+          <h2 class="card-title">Ajalliset tavoitteet</h2>
+          <div class="targets" id="clinicalTargets"></div>
           <p class="time-value" id="timeValue"></p>
-          <p class="source-note" id="timeNote"></p>
-        </article>
+          <p class="footnote" id="timeNote"></p>
+        </section>
 
-        <article class="result-card">
-          <div class="card-head">
-            <h2>Tehtäväkoodi</h2>
-          </div>
+        <section class="card">
+          <h2 class="card-title">Tehtäväkoodi</h2>
           <p class="code-info" id="codeInfo"></p>
-          <ul id="codeList"></ul>
-        </article>
-      </section>
+          <ul class="checklist subtle" id="codeList"></ul>
+        </section>
 
-      <section class="source-panel" aria-label="Lähteet">
-        <h2>Lähteet</h2>
-        <div id="sourceList" class="source-list"></div>
-      </section>
-    </main>
+        <section class="card">
+          <h2 class="card-title">Lähteet</h2>
+          <div class="sources" id="sourceList"></div>
+        </section>
+
+        <p class="safety">
+          Ei potilaan henkilötietoja. Noudata oman alueen ohjeita, lääkärikonsultaatiota ja tilannejohtoa.
+        </p>
+      </main>
+
+      <div class="dock">
+        <div class="dock-inner">
+          <button class="dock-code" id="openPicker" type="button" aria-haspopup="dialog">
+            <span class="dock-badge" id="dockCode">—</span>
+            <span class="dock-copy">
+              <strong id="dockTitle">Valitse tehtäväkoodi</strong>
+              <span id="dockGroup">Napauta ja valitse luokka</span>
+            </span>
+            <svg class="dock-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7.4 15.4 12 10.8l4.6 4.6 1.4-1.4-6-6-6 6 1.4 1.4Z" />
+            </svg>
+          </button>
+
+          <fieldset class="prio">
+            <legend class="sr-only">Kiireellisyys</legend>
+            <label class="prio-opt" data-tone="red">
+              <input type="radio" name="priority" value="A" checked /><span>A</span>
+            </label>
+            <label class="prio-opt" data-tone="amber">
+              <input type="radio" name="priority" value="B" /><span>B</span>
+            </label>
+            <label class="prio-opt" data-tone="blue">
+              <input type="radio" name="priority" value="C" /><span>C</span>
+            </label>
+            <label class="prio-opt" data-tone="green">
+              <input type="radio" name="priority" value="D" /><span>D</span>
+            </label>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+
+    <div class="scrim" id="scrim"></div>
+
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Valitse tehtäväkoodi" inert>
+      <div class="sheet-drag" id="sheetDrag">
+        <span class="grabber"></span>
+        <div class="sheet-head">
+          <h2>Tehtäväkoodi</h2>
+          <button class="sheet-done" id="sheetClose" type="button">Valmis</button>
+        </div>
+      </div>
+
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M10.5 5a5.5 5.5 0 0 1 4.36 8.85l3.64 3.65-1.4 1.41-3.65-3.64A5.5 5.5 0 1 1 10.5 5Zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"
+          />
+        </svg>
+        <input
+          id="codeInput"
+          type="search"
+          inputmode="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="search"
+          placeholder="Koodi tai oire, esim. 703 tai AVH"
+        />
+        <button class="search-clear" id="clearButton" type="button" aria-label="Tyhjennä">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm3.54 5.05L12 10.59 8.46 7.05 7.05 8.46 10.59 12l-3.54 3.54 1.41 1.41L12 13.41l3.54 3.54 1.41-1.41L13.41 12l3.54-3.54-1.41-1.41Z"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-scroll" id="sheetScroll">
+        <p class="pick-label">1 · Tehtäväluokka</p>
+        <div class="cat-grid" id="taskCategorySwitch" role="tablist" aria-label="Tehtäväluokka"></div>
+
+        <p class="pick-label" id="subgroupLabel">2 · Tarkenne</p>
+        <div class="sub-row" id="taskSubgroupSwitch" role="tablist" aria-label="Tehtäväryhmä"></div>
+
+        <p class="pick-note" id="taskGroupNote"></p>
+
+        <p class="pick-label">3 · Koodi</p>
+        <div class="code-options" id="taskOptionList"></div>
+
+        <p class="pick-label">Pikavalinnat</p>
+        <div class="quick" id="quickChips"></div>
+      </div>
+    </section>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="app.js"></script>

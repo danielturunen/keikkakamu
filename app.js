@@ -33,7 +33,7 @@ const sources = {
 
 const priorityProfiles = {
   A: {
-    title: "A - valiton",
+    title: "A – välitön",
     tone: "red",
     summary:
       "Oleta henkea uhkaava peruselintoiminnon hairio. Tee cABCDE heti, jaa roolit ja pyyda lisaresurssi matalalla kynnyksella.",
@@ -42,7 +42,7 @@ const priorityProfiles = {
       "A-D vaste tulee tehtavakooditaulukosta ja alueellinen tavoittamistavoite palvelutasopaatoksesta. Alla olevat tavoiteajat ovat oppaan kliinisia ajallisia tavoitteita.",
   },
   B: {
-    title: "B - kiireellinen",
+    title: "B – kiireellinen",
     tone: "amber",
     summary:
       "Tila voi huonontua nopeasti. Tee peruselintoimintojen arvio ennen pitkia taustakysymyksia ja paata kuljetuslinja ajoissa.",
@@ -51,7 +51,7 @@ const priorityProfiles = {
       "Tarkka tavoittamisaika on aluekohtainen. Kayta oppaan ajallisia tavoitteita kohteessa tapahtuvan toiminnan rytmittamiseen.",
   },
   C: {
-    title: "C - nopea arvio",
+    title: "C – nopea arvio",
     tone: "blue",
     summary:
       "Peruselintoiminnot vaikuttavat vakaammilta, mutta tee ABCDE kokonaan ja etsi hiljaiset riskit: ika, antikoagulaatio, infektio, yksinasuminen.",
@@ -60,7 +60,7 @@ const priorityProfiles = {
       "C-luokan vaste ja tavoittaminen vahvistetaan oman hyvinvointialueen palvelutasopaatoksesta.",
   },
   D: {
-    title: "D - ei kiireellinen",
+    title: "D – ei kiireellinen",
     tone: "green",
     summary:
       "Rauhallinen vaste ei poista arviointivelvollisuutta. Varmista paatoskyky, kotiin jaamisen turvallisuus ja selkea jatko.",
@@ -1553,10 +1553,22 @@ const dom = {
   taskGroupNote: document.querySelector("#taskGroupNote"),
   taskOptionList: document.querySelector("#taskOptionList"),
   networkStatus: document.querySelector("#networkStatus"),
-  priorityBand: document.querySelector("#priorityBand"),
-  matchLabel: document.querySelector("#matchLabel"),
-  priorityTitle: document.querySelector("#priorityTitle"),
-  priorityText: document.querySelector("#priorityText"),
+  hero: document.querySelector("#hero"),
+  heroCode: document.querySelector("#heroCode"),
+  heroPrio: document.querySelector("#heroPrio"),
+  heroTitle: document.querySelector("#heroTitle"),
+  heroMeta: document.querySelector("#heroMeta"),
+  heroNote: document.querySelector("#heroNote"),
+  openPicker: document.querySelector("#openPicker"),
+  dockCode: document.querySelector("#dockCode"),
+  dockTitle: document.querySelector("#dockTitle"),
+  dockGroup: document.querySelector("#dockGroup"),
+  sheet: document.querySelector("#sheet"),
+  scrim: document.querySelector("#scrim"),
+  sheetDrag: document.querySelector("#sheetDrag"),
+  sheetClose: document.querySelector("#sheetClose"),
+  sheetScroll: document.querySelector("#sheetScroll"),
+  search: document.querySelector(".search"),
   firstMinuteList: document.querySelector("#firstMinuteList"),
   visualCard: document.querySelector("#visualCard"),
   detailTabs: document.querySelector("#detailTabs"),
@@ -1623,7 +1635,8 @@ function shortTaskTitle(title) {
     .replace(/^Hapenpuute:\s*/i, "")
     .replace(/^Verenvuoto(?:\s+\([^)]+\))?:\s*/i, "")
     .replace(/^Sairaankuljetustehtävä:\s*/i, "")
-    .trim();
+    .trim()
+    .replace(/^./, (first) => first.toUpperCase());
 }
 
 function persistGroup() {
@@ -1665,6 +1678,7 @@ function selectTaskEntry(entry) {
   persistGroup();
   dom.codeInput.value = entry.code;
   render();
+  closeSheet();
 }
 
 function taskEntryMatchesQuery(entry, query) {
@@ -2014,6 +2028,118 @@ function stateSnapshot() {
   return { priorityKey, priority, profile, task };
 }
 
+function categoryLabelFor(code) {
+  const category = categoryForCode(code);
+  if (!category) return "";
+  const parts = [categoryByValue.get(category).label];
+  const subgroup = subgroupForCode(code);
+  if (subgroup && subgroup !== "all" && taskSubgroups[subgroup]) parts.push(taskSubgroups[subgroup].label);
+  return parts.join(" · ");
+}
+
+function renderHero(priorityKey, priority, profile, task) {
+  dom.hero.dataset.tone = priority.tone;
+  dom.heroPrio.textContent = priorityKey;
+  dom.heroCode.textContent = task ? `Tehtävä ${task.code}` : "Yleinen keikka";
+  dom.heroTitle.textContent = task ? shortTaskTitle(task.title) : profile.label;
+  dom.heroMeta.textContent = task
+    ? `${priority.title} · vaste ${task.response}`
+    : priority.title;
+  dom.heroNote.textContent = profile.headline || priority.summary;
+}
+
+function renderDock(task, profile) {
+  dom.dockCode.textContent = task ? task.code : "—";
+  dom.dockTitle.textContent = task ? shortTaskTitle(task.title) : "Valitse tehtäväkoodi";
+  dom.dockGroup.textContent = task
+    ? categoryLabelFor(task.code) || profile.label
+    : "Napauta ja valitse luokka";
+}
+
+/* ---------------------------------------------------------------------------
+   Bottom sheet: 1:1 drag tracking, rubber-banded at the top edge, dismissed by
+   projected momentum rather than raw distance (Apple's deceleration model).
+   --------------------------------------------------------------------------- */
+
+let sheetOpen = false;
+const drag = { active: false, startY: 0, offset: 0, samples: [] };
+
+function openSheet() {
+  if (sheetOpen) return;
+  sheetOpen = true;
+  dom.sheet.removeAttribute("inert");
+  dom.sheet.classList.add("open");
+  dom.scrim.classList.add("open");
+  dom.openPicker.setAttribute("aria-expanded", "true");
+}
+
+function closeSheet() {
+  if (!sheetOpen) return;
+  sheetOpen = false;
+  dom.sheet.classList.remove("open", "dragging");
+  dom.sheet.style.transform = "";
+  dom.scrim.classList.remove("open");
+  dom.sheet.setAttribute("inert", "");
+  dom.openPicker.setAttribute("aria-expanded", "false");
+  if (document.activeElement && dom.sheet.contains(document.activeElement)) {
+    document.activeElement.blur();
+  }
+}
+
+// The further past the boundary, the less the sheet follows — real things
+// resist before they stop.
+function rubberband(overshoot, dimension, constant = 0.55) {
+  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+}
+
+// Apple's projection: where the flick would come to rest.
+function project(velocity, decelerationRate = 0.998) {
+  return ((velocity / 1000) * decelerationRate) / (1 - decelerationRate);
+}
+
+function onDragStart(event) {
+  if (!sheetOpen || event.button > 0) return;
+  drag.active = true;
+  drag.startY = event.clientY;
+  drag.offset = 0;
+  drag.samples = [{ y: event.clientY, t: performance.now() }];
+  dom.sheet.classList.add("dragging");
+  dom.sheetDrag.setPointerCapture(event.pointerId);
+}
+
+function onDragMove(event) {
+  if (!drag.active) return;
+  const delta = event.clientY - drag.startY;
+  const height = dom.sheet.offsetHeight || 1;
+  drag.offset = delta >= 0 ? delta : rubberband(delta, height);
+  dom.sheet.style.transform = `translate3d(0, ${drag.offset}px, 0)`;
+
+  drag.samples.push({ y: event.clientY, t: performance.now() });
+  if (drag.samples.length > 5) drag.samples.shift();
+}
+
+function onDragEnd(event) {
+  if (!drag.active) return;
+  drag.active = false;
+  dom.sheet.classList.remove("dragging");
+  if (dom.sheetDrag.hasPointerCapture?.(event.pointerId)) {
+    dom.sheetDrag.releasePointerCapture(event.pointerId);
+  }
+
+  const first = drag.samples[0];
+  const last = drag.samples[drag.samples.length - 1];
+  const elapsed = last && first ? last.t - first.t : 0;
+  const velocity = elapsed > 0 ? ((last.y - first.y) / elapsed) * 1000 : 0; // px/s
+
+  const height = dom.sheet.offsetHeight || 1;
+  const projected = drag.offset + project(velocity);
+
+  dom.sheet.style.transform = "";
+  if (projected > height * 0.35) {
+    closeSheet();
+  }
+}
+
 function render() {
   const { priorityKey, priority, profile, task } = stateSnapshot();
   const parsed = parseEntry(dom.codeInput.value);
@@ -2022,11 +2148,8 @@ function render() {
     return render();
   }
 
-  dom.priorityBand.dataset.tone = priority.tone;
-  dom.matchLabel.textContent = task ? `${task.code} - ${profile.label}` : profile.label;
-  dom.priorityTitle.textContent = priority.title;
-  dom.priorityText.textContent = profile.headline || priority.summary;
-
+  renderHero(priorityKey, priority, profile, task);
+  renderDock(task, profile);
   renderTaskPicker(parsed, task);
   setList(dom.firstMinuteList, unique([...priorityFirst(priorityKey), ...profile.first]).slice(0, 7));
   renderVisual(profile.visual);
@@ -2114,8 +2237,8 @@ function renderChips() {
         persistGroup();
       }
       dom.codeInput.value = label;
-      dom.codeInput.focus();
       render();
+      closeSheet();
     });
     dom.quickChips.append(button);
   });
@@ -2123,11 +2246,14 @@ function renderChips() {
 
 function updateNetworkStatus() {
   const hasServiceWorker = "serviceWorker" in navigator;
-  dom.networkStatus.textContent = navigator.onLine
-    ? hasServiceWorker
-      ? "Offline valmis"
-      : "Verkossa"
-    : "Offline";
+  const label = navigator.onLine ? (hasServiceWorker ? "Offline valmis" : "Verkossa") : "Offline";
+  dom.networkStatus.dataset.state = navigator.onLine ? "online" : "offline";
+  dom.networkStatus.setAttribute("aria-label", label);
+  dom.networkStatus.title = label;
+}
+
+function syncSearchState() {
+  dom.search.classList.toggle("filled", dom.codeInput.value.trim().length > 0);
 }
 
 function restoreLastState() {
@@ -2154,13 +2280,32 @@ render();
 updateNetworkStatus();
 registerServiceWorker();
 
-dom.codeInput.addEventListener("input", render);
+syncSearchState();
+
+dom.codeInput.addEventListener("input", () => {
+  syncSearchState();
+  render();
+});
 dom.clearButton.addEventListener("click", () => {
   dom.codeInput.value = "";
   dom.codeInput.focus();
+  syncSearchState();
   render();
 });
 dom.copyButton.addEventListener("click", copyBrief);
 document.querySelectorAll('input[name="priority"]').forEach((input) => input.addEventListener("change", render));
+
+// Sheet
+dom.openPicker.addEventListener("click", openSheet);
+dom.sheetClose.addEventListener("click", closeSheet);
+dom.scrim.addEventListener("click", closeSheet);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && sheetOpen) closeSheet();
+});
+dom.sheetDrag.addEventListener("pointerdown", onDragStart);
+dom.sheetDrag.addEventListener("pointermove", onDragMove);
+dom.sheetDrag.addEventListener("pointerup", onDragEnd);
+dom.sheetDrag.addEventListener("pointercancel", onDragEnd);
+
 window.addEventListener("online", updateNetworkStatus);
 window.addEventListener("offline", updateNetworkStatus);
